@@ -118,7 +118,8 @@ const chapOf=q=>ST.moved[q.id]||q.c;
 const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const typeOf=q=>/Annales class/.test(q.x)?'Annales classées':q.x;
 const PK={};function emb(id){const e=document.getElementById(id);return e?JSON.parse(e.textContent):null}
-const BU={};function pack(k){const f=META.bundles&&META.bundles[k];if(!f)return Promise.resolve({});return (BU[f]||(BU[f]=fetch(f).then(r=>r.ok?r.json():{}).catch(()=>{delete BU[f];return {}}))).then(b=>b[k]||{})}
+const BU={};function bun(f){return BU[f]||(BU[f]=fetch(f).then(r=>r.ok?r.json():{}).catch(()=>{delete BU[f];return {}}))}
+function pack(k){const fs=(META.bundles&&META.bundles[k])||[];return Promise.all(fs.map(bun)).then(bs=>Object.assign({},...bs.map(b=>b[k]||{})))}
 async function fill(){for(const im of document.querySelectorAll('img[data-n]')){const d=await pack(im.dataset.pk),b=d[im.dataset.n];if(b){im.src='data:image/jpeg;base64,'+b;im.removeAttribute('data-n')}else im.alt='Image indisponible'}}
 function pts(d){return d===0?1:d===1?.5:d===2?.2:0}
 
