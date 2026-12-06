@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Annales PASS par chapitre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exam-room clear; the work is the picture
+   IDEA: a binder of past papers with coloured UE tabs, one chapter per divider
+   PICTURE: the question sheet itself, with the chapter shelf as a stacked index
+   COLOUR: white paper, ink, Moodle-red accent; one colour per UE tab
+   TYPE: Archivo for titles, Atkinson Hyperlegible for reading; LAYOUT: tabs, index rows, one question column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--paper:light-dark(#f4f5f7,#1b1e24);--ink:light-dark(#151a21,#e9ecf1);--mute:light-dark(#5b6470,#9aa3ae);--line:light-dark(#dfe3e8,#2c313a);--acc:#c8312b;--ok:light-dark(#1f7a45,#5fd08f);--bad:light-dark(#b42318,#ff8a7f);--warn:light-dark(#8a5a00,#f3c35b);--ue:#c8312b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ue);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{border-bottom:1px solid var(--line);padding:22px 0 0}
+header.top h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
+header.top p{margin:6px 0 16px;color:var(--mute);max-width:62ch}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:var(--paper);padding:10px 14px;min-height:44px;font-weight:700;display:flex;gap:8px;align-items:center}
+.tab i{font-style:normal;font-weight:400;color:var(--mute);font-size:14px}
+.tab[aria-selected=true]{background:var(--tc);color:#fff;border-color:var(--tc)}
+.tab[aria-selected=true] i{color:#fff;opacity:.85}
+#load{padding:40px 0;color:var(--mute)}
+</style>
+<header class="top"><div class="wrap">
+<h1>Annales PASS Lyon Est, classées par chapitre</h1>
+<p>Les annales du S1 (UE1 à UE5) et leurs corrections du tutorat, découpées question par question et rangées selon les chapitres de tes polys. Choisis une UE, un chapitre, et entraîne-toi avec le barème du concours.</p>
+<nav class="tabs" id="tabs" role="tablist"></nav>
+</div></header>
+<main class="wrap"><div id="load">Chargement des annales…</div><div id="view"></div></main>
+
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;min-height:38px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flab{font-size:14px;color:var(--mute)}
+.srch{flex:1 1 220px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;background:var(--bg);font-size:16px}
+.summary{display:flex;gap:20px;flex-wrap:wrap;padding:18px 0 6px;align-items:baseline}
+.summary b{font-family:Archivo;font-size:34px;font-weight:800;color:var(--ue)}
+.summary span{color:var(--mute)}
+.grp{margin:22px 0 6px;font-size:15px;color:var(--mute);font-weight:700;letter-spacing:.01em}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.row h3{font-size:17px;font-weight:600}
+.row .meta{font-size:14px;color:var(--mute)}
+.bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--paper);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:700}
+.btn.main{background:var(--ue);border-color:var(--ue);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.empty{padding:30px 0;color:var(--mute)}
+@media(max-width:600px){.row{grid-template-columns:1fr}.acts{justify-content:flex-start}}
+</style>
+
+<style>
+.qhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0 10px;border-bottom:3px solid var(--ue)}
+.qhead h2{font-size:clamp(20px,2.6vw,26px)}
+.qhead .pos{color:var(--mute);font-size:15px}
+.card{padding:18px 0 28px}
+.src{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.badge{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mute)}
+.badge.hp{color:var(--warn);border-color:var(--warn)}
+details.ctx{background:var(--paper);border-radius:10px;padding:10px 14px;margin-bottom:14px}
+details.ctx summary{font-weight:700;cursor:pointer;min-height:30px}
+.stem{white-space:pre-line;margin:0 0 14px;font-size:18px}
+.qimg{display:block;max-width:100%;min-height:60px;height:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0 14px;background:#fff}
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:start;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;min-height:48px}
+.item b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line);font-family:Archivo}
+.item[aria-pressed=true]{border-color:var(--ue);background:color-mix(in srgb,var(--ue) 9%,var(--bg))}
+.item[aria-pressed=true] b{background:var(--ue);border-color:var(--ue);color:#fff}
+.items.compact{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}
+.items.compact .item{grid-template-columns:1fr;justify-items:center}
+.item.v{border-color:var(--ok)}.item.f{border-color:var(--line)}
+.item .x{grid-column:2;font-size:15px;color:var(--mute);white-space:pre-line}
+.item .verdict{font-weight:700}
+.v .verdict{color:var(--ok)}.f .verdict{color:var(--bad)}
+.item.miss{box-shadow:inset 4px 0 0 var(--bad)}
+.score{margin:16px 0;padding:14px 16px;border-radius:12px;background:var(--paper);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.score b{font-family:Archivo;font-size:28px}
+.warn{color:var(--warn);font-size:15px;margin:8px 0}
+.gen{white-space:pre-line;background:var(--paper);border-radius:10px;padding:12px 14px;margin:10px 0;font-size:15px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line)}
+.move{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.move select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);max-width:100%}
+table.md{border-collapse:collapse;margin:8px 0;font-size:15px}table.md td{border:1px solid var(--line);padding:4px 10px;text-align:right}
+.big{font-family:Archivo;font-size:clamp(44px,8vw,72px);font-weight:800;color:var(--ue);line-height:1}
+footer{color:var(--mute);font-size:14px;padding:30px 0 40px}
+</style>
+
+<footer class="wrap" id="foot"></footer>
+
+<script>
+{
+const UEC={UE1:'#0e7c86',UE2:'#c2410c',UE3:'#2b59c3',UE4:'#a3177f',UE5:'#2f7a4f'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let Q=[],META=null,ST={res:{},moved:{}},cur='UE1',F={years:new Set(),types:new Set(),hp:false,todo:false,err:false,q:''};
+let S=null; // session
+function load(){try{const v=JSON.parse(localStorage.getItem('annales_pass_v1')||'null');if(v)ST=Object.assign({res:{},moved:{}},v)}catch(e){}}
+function save(){try{localStorage.setItem('annales_pass_v1',JSON.stringify(ST))}catch(e){}}
+const chapOf=q=>ST.moved[q.id]||q.c;
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const typeOf=q=>/Annales class/.test(q.x)?'Annales classées':q.x;
+const PK={};function emb(id){const e=document.getElementById(id);return e?JSON.parse(e.textContent):null}
+const BU={};function pack(k){const f=META.bundles&&META.bundles[k];if(!f)return Promise.resolve({});return (BU[f]||(BU[f]=fetch(f).then(r=>r.ok?r.json():{}).catch(()=>{delete BU[f];return {}}))).then(b=>b[k]||{})}
+async function fill(){for(const im of document.querySelectorAll('img[data-n]')){const d=await pack(im.dataset.pk),b=d[im.dataset.n];if(b){im.src='data:image/jpeg;base64,'+b;im.removeAttribute('data-n')}else im.alt='Image indisponible'}}
+function pts(d){return d===0?1:d===1?.5:d===2?.2:0}
+
+function passes(q){
+  if(F.years.size&&!F.years.has(q.y))return false;
+  if(F.types.size&&!F.types.has(typeOf(q)))return false;
+  if(F.hp&&q.hp)return false;
+  const r=ST.res[q.id];
+  if(F.todo&&r)return false;
+  if(F.err&&!(r&&r.p<1))return false;
+  if(F.q){const t=fold(q.st+' '+q.ctx+' '+q.it.map(i=>i[1]).join(' '));if(!F.q.split(/\s+/).every(w=>t.includes(w)))return false}
+  return true;
+}
+function tabs(){
+  $('#tabs').innerHTML=META.ues.map(u=>{const n=Q.filter(q=>q.ue===u.id).length;return `<button class="tab" role="tab" style="--tc:${UEC[u.id]}" aria-selected="${u.id===cur}" data-ue="${u.id}">${u.id}<i>${n}</i></button>`}).join('');
+}
+function home(){
+  S=null;document.documentElement.style.setProperty('--ue',UEC[cur]);tabs();
+  const u=META.ues.find(x=>x.id===cur),qs=Q.filter(q=>q.ue===cur);
+  const years=[...new Set(qs.map(q=>q.y).filter(Boolean))].sort().reverse(),types=[...new Set(qs.map(typeOf))];
+  const done=qs.filter(q=>ST.res[q.id]),sum=done.reduce((a,q)=>a+ST.res[q.id].p,0);
+  const chip=(k,v,on)=>`<button class="chip" data-f="${k}" data-v="${esc(v)}" aria-pressed="${on}">${esc(v)}</button>`;
+  let h=`<div class="summary"><div><b>${qs.length}</b> <span>questions en ${esc(u.name)}</span></div><div><b>${done.length}</b> <span>faites</span></div><div><b>${done.length?(sum/done.length*20).toFixed(1):'–'}</b> <span>/20 de moyenne</span></div></div>
+  <div class="filters"><span class="flab">Années</span><div class="chips">${years.map(y=>chip('years',y,F.years.has(y))).join('')}</div>
+  <span class="flab">Épreuves</span><div class="chips">${types.map(t=>chip('types',t,F.types.has(t))).join('')}</div>
+  <div class="chips">${chip('hp','Sans hors programme',F.hp)}${chip('todo','Pas encore faites',F.todo)}${chip('err','Mes erreurs',F.err)}</div>
+  <input class="srch" id="srch" type="search" placeholder="Chercher un mot (ex : gastrulation, chi-2, ARS)" value="${esc(F.q)}"></div>`;
+  let g='';
+  const rows=u.chapters.map(c=>{
+    const list=qs.filter(q=>chapOf(q)===c.id&&passes(q));const all=qs.filter(q=>chapOf(q)===c.id);
+    if(!all.length)return '';
+    const d=all.filter(q=>ST.res[q.id]),ok=d.filter(q=>ST.res[q.id].p===1).length,ko=d.length-ok;
+    const head=c.g!==g?`<h2 class="grp">${esc(c.g)}</h2>`:'';g=c.g;
+    return head+`<div class="row"><div><h3>${esc(c.t)}</h3><div class="meta">${list.length} question${list.length>1?'s':''}${list.length!==all.length?` sur ${all.length}`:''} · ${d.length} faite${d.length>1?'s':''}${d.length?` · ${ok} sans faute`:''}</div></div>
+    <div class="acts"><button class="btn main" data-go="${c.id}" ${list.length?'':'disabled'}>S'entraîner</button><button class="btn" data-mix="${c.id}" ${list.length>1?'':'disabled'}>Mélanger</button></div>
+    <div class="bar"><i style="width:${ok/all.length*100}%;background:var(--ok)"></i><i style="width:${ko/all.length*100}%;background:var(--bad)"></i></div></div>`}).join('');
+  const nAll=qs.filter(passes).length;
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;padding:16px 0"><button class="btn main" data-go="*" ${nAll?'':'disabled'}>Toute l'UE (${nAll})</button><button class="btn" data-mix="*" ${nAll?'':'disabled'}>Toute l'UE mélangée</button></div>`;
+  $('#view').innerHTML=h+(rows||'<p class="empty">Aucune question avec ces filtres.</p>');
+  history.replaceState(null,'','#'+cur);
+}
+function start(cid,mix){
+  const qs=Q.filter(q=>q.ue===cur&&(cid==='*'||chapOf(q)===cid)&&passes(q));
+  qs.sort((a,b)=>(b.y||'').localeCompare(a.y||'')||a.f.localeCompare(b.f)||a.n-b.n);
+  if(mix)for(let i=qs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[qs[i],qs[j]]=[qs[j],qs[i]]}
+  const c=META.ues.find(u=>u.id===cur).chapters.find(c=>c.id===cid);
+  S={list:qs,i:0,title:c?c.t:'Toute l\'UE '+cur,sel:{},done:{}};show();
+}
+function md(t){ // escape, keep line breaks, render simple | tables
+  const L=esc(t).split('\n');let o='',tb=[];
+  const flush=()=>{if(tb.length){o+='<table class="md">'+tb.filter(r=>!/^\|[-| ]+\|$/.test(r)).map(r=>'<tr>'+r.split('|').slice(1,-1).map(c=>`<td>${c.trim()}</td>`).join('')+'</tr>').join('')+'</table>';tb=[]}};
+  for(const l of L){if(/^\|.*\|$/.test(l.trim()))tb.push(l.trim());else{flush();o+=l+'\n'}}flush();return o.trim();
+}
+function show(){
+  const q=S.list[S.i];if(!q){summary();return}
+  const sel=S.sel[q.id]||'',done=S.done[q.id];
+  const chs=META.ues.find(u=>u.id===q.ue).chapters;
+  const compact=!!q.iq;
+  let h=`<div class="qhead"><h2>${esc(S.title)}</h2><span class="pos">Question ${S.i+1} sur ${S.list.length}</span><button class="btn" id="back">Retour aux chapitres</button></div><div class="card">
+  <div class="src"><span class="badge">${esc(q.x)} ${esc(q.y)}</span><span class="badge">Question ${q.n}${q.dl?' · '+esc(q.dl):''}</span>${q.hp?'<span class="badge hp">Hors programme selon le tutorat</span>':''}${q.nt?`<span class="badge">Item(s) neutralisé(s) : ${q.nt}</span>`:''}</div>`;
+  if(q.ctx||q.ix)h+=`<details class="ctx" open><summary>Énoncé commun du dossier</summary>${q.ix?`<img class="qimg" data-pk="${q.c}" data-n="${esc(q.ix)}" alt="Énoncé du dossier">`:`<div class="stem">${md(q.ctx)}</div>`}</details>`;
+  if(q.anx&&q.anx.length)h+=`<details class="ctx"><summary>Annexe de l'épreuve (${q.anx.length} pages)</summary>${q.anx.map(a=>`<img class="qimg" data-pk="annexes" data-n="${esc(a)}" alt="Annexe">`).join('')}</details>`;
+  h+=q.iq?`<img class="qimg" data-pk="${q.c}" data-n="${esc(q.iq)}" alt="Énoncé original de la question">`:`<p class="stem">${md(q.st)}</p>`;
+  h+=`<div class="items ${compact&&!done?'compact':''}">`+q.it.map(([L,t])=>{
+    if(!done)return `<button class="item" data-l="${L}" aria-pressed="${sel.includes(L)}"><b>${L}</b>${compact?'':`<span>${md(t)}</span>`}</button>`;
+    const tv=q.tr.includes(L),me=sel.includes(L),neu=q.nt.includes(L),amb=q.amb.includes(L);
+    const miss=!neu&&!amb&&tv!==me;
+    return `<div class="item ${tv?'v':'f'} ${miss?'miss':''}" aria-pressed="${me}"><b>${L}</b><span>${md(t)||''} <span class="verdict">${neu?'Neutralisé':amb?'Accepté vrai ou faux':tv?'Vrai':'Faux'}</span>${miss?` · tu as ${me?'coché':'pas coché'}`:''}</span>${q.ex[L]?`<span class="x">${md(q.ex[L])}</span>`:''}</div>`}).join('')+`</div>`;
+  if(done){
+    const p=done.p;h+=`<div class="score"><b>${p===1?'1':p.toString().replace('.',',')}</b><span>point sur 1 · ${done.d} discordance${done.d>1?'s':''} · réponse juste : <strong>${q.tr||'aucune'}</strong></span></div>`;
+    if(q.w)h+=`<p class="warn">Attention : la correction rapide du tutorat indique ${esc(q.w)}, mais le détail item par item donne ${esc(q.tr)}. Vérifie avec ton cours.</p>`;
+    if(q.gen)h+=`<div class="gen">${md(q.gen)}</div>`;
+    if(q.ic)h+=`<details class="ctx"><summary>Voir la correction originale (schémas, calculs)</summary><img class="qimg" data-pk="${q.c}" data-n="${esc(q.ic)}" alt="Correction originale"></details>`;
+    if(q.also.length)h+=`<p class="flab">Aussi posée dans : ${esc(q.also.join(' ; '))}</p>`;
+  }
+  h+=`<div class="move">Mal classée ? Ranger dans <select id="mv">${chs.map(c=>`<option value="${c.id}" ${chapOf(q)===c.id?'selected':''}>${esc(c.g+' · '+c.t)}</option>`).join('')}</select></div>`;
+  h+=`<div class="nav"><button class="btn" id="prev" ${S.i?'':'disabled'}>Précédente</button>${done?'':`<button class="btn main" id="ok">Valider</button>`}<button class="btn ${done?'main':''}" id="next">${S.i+1<S.list.length?'Suivante':'Terminer'}</button></div></div>`;
+  $('#view').innerHTML=h;window.scrollTo({top:0});fill();const nq=S.list[S.i+1];if(nq)pack(nq.c);
+}
+function validate(){
+  const q=S.list[S.i],sel=S.sel[q.id]||'';let d=0;
+  for(const[L]of q.it){if(q.nt.includes(L)||q.amb.includes(L))continue;if(q.tr.includes(L)!==sel.includes(L))d++}
+  const r={p:pts(d),d,sel,t:Date.now()};S.done[q.id]=r;ST.res[q.id]={p:r.p,t:r.t};save();show();
+}
+function summary(){
+  const ids=Object.keys(S.done),tot=ids.reduce((a,i)=>a+S.done[i].p,0);
+  $('#view').innerHTML=`<div class="qhead"><h2>${esc(S.title)}</h2></div><div class="card"><div class="big">${ids.length?(tot/ids.length*20).toFixed(1).replace('.',','):'–'}<span style="font-size:24px">/20</span></div><p>${ids.length} question${ids.length>1?'s':''} corrigée${ids.length>1?'s':''} sur ${S.list.length}, ${ids.filter(i=>S.done[i].p===1).length} sans discordance.</p><div class="nav"><button class="btn main" id="back">Retour aux chapitres</button><button class="btn" id="redo">Refaire les questions ratées</button></div></div>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.ue){cur=t.dataset.ue;F.years.clear();F.types.clear();home();return}
+  if(t.dataset.f){const k=t.dataset.f,v=t.dataset.v;if(F[k]instanceof Set){F[k].has(v)?F[k].delete(v):F[k].add(v)}else F[k]=!F[k];home();return}
+  if(t.dataset.go){start(t.dataset.go,false);return}
+  if(t.dataset.mix){start(t.dataset.mix,true);return}
+  if(t.dataset.l&&S){const q=S.list[S.i];let s=S.sel[q.id]||'';s=s.includes(t.dataset.l)?s.replace(t.dataset.l,''):s+t.dataset.l;S.sel[q.id]=[...s].sort().join('');t.setAttribute('aria-pressed',s.includes(t.dataset.l));return}
+  if(t.id==='ok')validate();
+  if(t.id==='next'){S.i++;show()}
+  if(t.id==='prev'){S.i--;show()}
+  if(t.id==='back')home();
+  if(t.id==='redo'){const l=S.list.filter(q=>S.done[q.id]&&S.done[q.id].p<1);if(l.length){S={...S,list:l,i:0,sel:{},done:{}};show()}}
+});
+document.addEventListener('change',e=>{if(e.target.id==='mv'&&S){const q=S.list[S.i];if(e.target.value===q.c)delete ST.moved[q.id];else ST.moved[q.id]=e.target.value;save()}});
+let tm;document.addEventListener('input',e=>{if(e.target.id==='srch'){clearTimeout(tm);tm=setTimeout(()=>{F.q=fold(e.target.value.trim());home();const s=$('#srch');s.focus();s.setSelectionRange(s.value.length,s.value.length)},350)}});
+document.addEventListener('keydown',e=>{if(!S||/INPUT|SELECT/.test(e.target.tagName))return;const q=S.list[S.i];if(!q)return;
+  if(/^[a-jA-J]$/.test(e.key)&&!S.done[q.id]){const b=document.querySelector(`.item[data-l="${e.key.toUpperCase()}"]`);b&&b.click()}
+  if(e.key==='Enter'){S.done[q.id]?(S.i++,show()):validate()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^UE[1-5]$/.test(h)&&h!==cur){cur=h;home()}});
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);const rd=r.body.getReader();let n=0,parts=[];for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#load').textContent=`Chargement des annales… ${(n/1048576).toFixed(1)} Mo`}return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()))}
+(async()=>{try{load();META=emb('meta')||await getJSON('meta.json');Q=emb('data')||await getJSON('data.json');$('#load').remove();
+  const h=location.hash.slice(1);if(/^UE[1-5]$/.test(h))cur=h;home();
+  $('#foot').innerHTML=`${Q.length} questions tirées des annales et corrections du Tutorat Lyon-Est (Moodle). Le classement par chapitre a été fait automatiquement puis vérifié à la main pour les cas douteux : si une question te paraît mal rangée, change-la de chapitre sous la question. Ta progression reste dans ce navigateur.`;
+}catch(err){$('#load').textContent='Impossible de charger les annales ('+err.message+').'}})();
+}
+</script>
+</body>
+</html>
