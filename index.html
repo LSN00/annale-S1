@@ -179,7 +179,7 @@ function show(){
   const chs=META.ues.find(u=>u.id===q.ue).chapters;
   const compact=!!q.iq;
   let h=`<div class="qhead"><h2>${esc(S.title)}</h2><span class="pos">Question ${S.i+1} sur ${S.list.length}</span><button class="btn" id="back">Retour aux chapitres</button></div><div class="card">
-  <div class="src"><span class="badge">${esc(q.x)} ${esc(q.y)}</span><span class="badge">Question ${q.n}${q.dl?' · '+esc(q.dl):''}</span>${q.hp?'<span class="badge hp">Hors programme selon le tutorat</span>':''}${q.nt?`<span class="badge">Item(s) neutralisé(s) : ${q.nt}</span>`:''}</div>`;
+  <div class="src"><span class="badge">${esc(q.x)} ${esc(q.y)}</span><span class="badge">Question ${q.n}${q.dl?' · '+esc(q.dl):''}</span>${q.hp?'<span class="badge hp">Hors programme selon le tutorat</span>':''}${q.nt?`<span class="badge">Item(s) neutralisé(s) : ${q.nt}</span>`:''}${q.fm?'<span class="badge hp">La figure manque dans le PDF du tutorat</span>':''}</div>`;
   if(q.ctx||q.ix)h+=`<details class="ctx" open><summary>Énoncé commun du dossier</summary>${q.ix?`<img class="qimg" data-pk="${q.c}" data-n="${esc(q.ix)}" alt="Énoncé du dossier">`:`<div class="stem">${md(q.ctx)}</div>`}</details>`;
   if(q.anx&&q.anx.length)h+=`<details class="ctx"><summary>Annexe de l'épreuve (${q.anx.length} pages)</summary>${q.anx.map(a=>`<img class="qimg" data-pk="annexes" data-n="${esc(a)}" alt="Annexe">`).join('')}</details>`;
   h+=q.iq?`<img class="qimg" data-pk="${q.c}" data-n="${esc(q.iq)}" alt="Énoncé original de la question">`:`<p class="stem">${md(q.st)}</p>`;
